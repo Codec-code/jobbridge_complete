@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JobBridge — Where Careers Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <a href="#" class="nav-brand" onclick="showView('landing')">
+      <span class="brand-icon">⬡</span> JobBridge
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#" onclick="showView('jobs-board')" class="nav-link">Browse Jobs</a>
+      <span id="navAuth">
+        <button class="btn btn-ghost" onclick="openModal('login')">Log In</button>
+        <button class="btn btn-primary" onclick="openModal('register')">Sign Up</button>
+      </span>
+      <span id="navUser" class="hidden">
+        <a href="#" class="nav-link" id="navDashboardLink" onclick="goDashboard()">Dashboard</a>
+        <div class="avatar-menu">
+          <div class="avatar" id="navAvatar" onclick="toggleAvatarMenu()">J</div>
+          <div class="avatar-dropdown hidden" id="avatarDropdown">
+            <div class="dropdown-header">
+              <span id="dropdownName">User</span>
+              <span class="badge" id="dropdownRole">—</span>
+            </div>
+            <hr/>
+            <a href="#" onclick="goDashboard()">Dashboard</a>
+            <a href="#" onclick="goProfile()">My Profile</a>
+            <a href="#" onclick="showView('notifications')">Notifications <span class="notif-dot hidden" id="notifDot">●</span></a>
+            <hr/>
+            <a href="#" class="text-danger" onclick="logout()">Log Out</a>
+          </div>
+        </div>
+      </span>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       VIEWS (single-page navigation)
+  ════════════════════════════════════════════ -->
+  <main id="app">
+
+    <!-- ── LANDING ───────────────────────────── -->
+    <section class="view active" id="view-landing">
+      <div class="hero">
+        <div class="hero-tag">Trusted · Verified · Connected</div>
+        <h1 class="hero-title">Where careers<br/><em>truly connect</em></h1>
+        <p class="hero-sub">JobBridge verifies both sides of every hire — so employers trust the talent, and talent trusts the opportunity.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" onclick="openModal('register')">Get Started Free</button>
+          <button class="btn btn-outline btn-lg" onclick="showView('jobs-board')">Browse Jobs</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-num" id="statJobs">—</span><span class="stat-label">Open Roles</span></div>
+          <div class="stat-div"></div>
+          <div class="stat"><span class="stat-num" id="statEmployers">—</span><span class="stat-label">Verified Companies</span></div>
+          <div class="stat-div"></div>
+          <div class="stat"><span class="stat-num" id="statEmployees">—</span><span class="stat-label">Verified Candidates</span></div>
+        </div>
+      </div>
+
+      <div class="how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Create Your Profile</h3>
+            <p>Register as an employer or job-seeker and build your professional profile in minutes.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Get Verified</h3>
+            <p>Submit your credentials. Our admin team reviews and stamps your account with a verified badge.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Connect with Confidence</h3>
+            <p>Apply for jobs or review applicants knowing every party on the platform is credible.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── JOBS BOARD ─────────────────────────── -->
+    <section class="view" id="view-jobs-board">
+      <div class="page-header">
+        <h1 class="page-title">Open Positions</h1>
+        <p class="page-sub">All roles from verified employers</p>
+      </div>
+      <div class="search-bar-wrap">
+        <div class="search-bar">
+          <input type="text" id="searchQ"          placeholder="Job title, keyword…" class="search-input"/>
+          <input type="text" id="searchLocation"   placeholder="Location…"          class="search-input"/>
+          <select id="searchType"  class="search-select">
+            <option value="">All Types</option>
+            <option value="full_time">Full Time</option>
+            <option value="part_time">Part Time</option>
+            <option value="contract">Contract</option>
+            <option value="remote">Remote</option>
+            <option value="internship">Internship</option>
+          </select>
+          <select id="searchLevel" class="search-select">
+            <option value="">All Levels</option>
+            <option value="entry">Entry</option>
+            <option value="mid">Mid</option>
+            <option value="senior">Senior</option>
+            <option value="lead">Lead</option>
+            <option value="executive">Executive</option>
+          </select>
+          <button class="btn btn-primary" onclick="searchJobs()">Search</button>
+        </div>
+      </div>
+      <div class="jobs-grid" id="jobsList">
+        <div class="loading-state">Loading jobs…</div>
+      </div>
+      <div class="pagination" id="jobsPagination"></div>
+    </section>
+
+    <!-- ── JOB DETAIL ─────────────────────────── -->
+    <section class="view" id="view-job-detail">
+      <div class="detail-layout">
+        <div class="detail-main" id="jobDetailContent">Loading…</div>
+        <div class="detail-sidebar" id="jobDetailSidebar"></div>
+      </div>
+    </section>
+
+    <!-- ── EMPLOYEE DASHBOARD ─────────────────── -->
+    <section class="view" id="view-employee-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">My Dashboard</h1>
+        <p class="page-sub" id="empDashGreeting">Welcome back</p>
+      </div>
+      <div class="dashboard-grid">
+        <div class="dash-card" onclick="showView('jobs-board')">
+          <div class="dash-icon">🔍</div>
+          <h3>Browse Jobs</h3>
+          <p>Explore all open positions matching your skills.</p>
+        </div>
+        <div class="dash-card" onclick="showView('my-applications')">
+          <div class="dash-icon">📋</div>
+          <h3>My Applications</h3>
+          <p id="appCountLabel">See your application history.</p>
+        </div>
+        <div class="dash-card" onclick="goProfile()">
+          <div class="dash-icon">👤</div>
+          <h3>My Profile</h3>
+          <p>Keep your profile updated to stand out.</p>
+        </div>
+        <div class="dash-card" onclick="showView('verification-submit')">
+          <div class="dash-icon">✅</div>
+          <h3>Get Verified</h3>
+          <p>Submit credentials to earn the verified badge.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── EMPLOYER DASHBOARD ─────────────────── -->
+    <section class="view" id="view-employer-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Employer Dashboard</h1>
+        <p class="page-sub" id="empDashCompany">Your company</p>
+      </div>
+      <div class="dashboard-grid">
+        <div class="dash-card" onclick="showView('post-job')">
+          <div class="dash-icon">➕</div>
+          <h3>Post a Job</h3>
+          <p>Publish a new role to the verified job board.</p>
+        </div>
+        <div class="dash-card" onclick="showView('my-jobs')">
+          <div class="dash-icon">📁</div>
+          <h3>My Postings</h3>
+          <p>Manage your active and closed job listings.</p>
+        </div>
+        <div class="dash-card" onclick="showView('verification-submit')">
+          <div class="dash-icon">🏢</div>
+          <h3>Verify Company</h3>
+          <p>Upload company registration documents.</p>
+        </div>
+        <div class="dash-card" onclick="showView('browse-talent')">
+          <div class="dash-icon">🎯</div>
+          <h3>Browse Talent</h3>
+          <p>Search through verified candidate profiles.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MY APPLICATIONS ────────────────────── -->
+    <section class="view" id="view-my-applications">
+      <div class="page-header">
+        <h1 class="page-title">My Applications</h1>
+        <button class="btn btn-ghost" onclick="goDashboard()">← Back</button>
+      </div>
+      <div id="myApplicationsList" class="apps-list">
+        <div class="loading-state">Loading…</div>
+      </div>
+    </section>
+
+    <!-- ── POST JOB ───────────────────────────── -->
+    <section class="view" id="view-post-job">
+      <div class="page-header">
+        <h1 class="page-title">Post a New Job</h1>
+        <button class="btn btn-ghost" onclick="goDashboard()">← Back</button>
+      </div>
+      <form class="form-card" id="postJobForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Job Title *</label>
+            <input type="text" id="pjTitle" required placeholder="e.g. Senior Backend Developer"/>
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="pjLocation" placeholder="e.g. Kampala, Uganda / Remote"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Job Type</label>
+            <select id="pjType">
+              <option value="full_time">Full Time</option>
+              <option value="part_time">Part Time</option>
+              <option value="contract">Contract</option>
+              <option value="remote">Remote</option>
+              <option value="internship">Internship</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Experience Level</label>
+            <select id="pjLevel">
+              <option value="entry">Entry</option>
+              <option value="mid">Mid</option>
+              <option value="senior">Senior</option>
+              <option value="lead">Lead</option>
+              <option value="executive">Executive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Salary Min (USD)</label>
+            <input type="number" id="pjSalMin" placeholder="e.g. 40000"/>
+          </div>
+          <div class="form-group">
+            <label>Salary Max (USD)</label>
+            <input type="number" id="pjSalMax" placeholder="e.g. 80000"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description *</label>
+          <textarea id="pjDesc" rows="5" required placeholder="Describe the role, responsibilities…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Requirements</label>
+          <textarea id="pjReq" rows="4" placeholder="Required skills, experience, qualifications…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Benefits</label>
+          <textarea id="pjBenefits" rows="3" placeholder="Health insurance, equity, remote work…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Required Skills (comma-separated)</label>
+          <input type="text" id="pjSkills" placeholder="e.g. Python, MySQL, Flask, REST API"/>
+        </div>
+        <div class="form-group">
+          <label>Application Deadline</label>
+          <input type="date" id="pjDeadline"/>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" onclick="goDashboard()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Post Job →</button>
+        </div>
+        <div id="postJobMsg" class="form-msg hidden"></div>
+      </form>
+    </section>
+
+    <!-- ── MY JOBS (employer) ─────────────────── -->
+    <section class="view" id="view-my-jobs">
+      <div class="page-header">
+        <h1 class="page-title">My Job Postings</h1>
+        <button class="btn btn-primary" onclick="showView('post-job')">+ Post New</button>
+      </div>
+      <div id="myJobsList" class="jobs-grid">
+        <div class="loading-state">Loading…</div>
+      </div>
+    </section>
+
+    <!-- ── BROWSE TALENT ──────────────────────── -->
+    <section class="view" id="view-browse-talent">
+      <div class="page-header">
+        <h1 class="page-title">Browse Talent</h1>
+        <p class="page-sub">Verified candidates ready to hire</p>
+      </div>
+      <div class="search-bar-wrap">
+        <div class="search-bar">
+          <input type="text" id="talentSkill"     placeholder="Skill (e.g. Python)…" class="search-input"/>
+          <input type="text" id="talentLocation"  placeholder="Location…"            class="search-input"/>
+          <select id="talentAvail" class="search-select">
+            <option value="">Any Availability</option>
+            <option value="immediately">Immediately</option>
+            <option value="within_1_month">Within 1 Month</option>
+          </select>
+          <button class="btn btn-primary" onclick="searchTalent()">Search</button>
+        </div>
+      </div>
+      <div class="talent-grid" id="talentList">
+        <div class="loading-state">Loading candidates…</div>
+      </div>
+    </section>
+
+    <!-- ── EMPLOYEE PROFILE PAGE ──────────────── -->
+    <section class="view" id="view-employee-profile">
+      <div class="page-header">
+        <h1 class="page-title">My Profile</h1>
+        <button class="btn btn-ghost" onclick="goDashboard()">← Back</button>
+      </div>
+      <form class="form-card" id="employeeProfileForm">
+        <div class="profile-header-block">
+          <div class="avatar-large" id="profileAvatar">J</div>
+          <div>
+            <div class="verification-pill" id="profileVerifBadge">Unverified</div>
+            <p class="muted">Complete your profile to attract employers</p>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="epName"/>
+          </div>
+          <div class="form-group">
+            <label>Professional Title</label>
+            <input type="text" id="epTitle" placeholder="e.g. Full Stack Developer"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="epLocation"/>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="epPhone"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea id="epBio" rows="4" placeholder="Brief professional summary…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Years of Experience</label>
+            <input type="number" id="epExp" min="0"/>
+          </div>
+          <div class="form-group">
+            <label>Availability</label>
+            <select id="epAvail">
+              <option value="immediately">Immediately</option>
+              <option value="within_1_month">Within 1 Month</option>
+              <option value="not_looking">Not Looking</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Skills (comma-separated)</label>
+          <input type="text" id="epSkills" placeholder="Python, Django, MySQL, Docker…"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="url" id="epLinkedin" placeholder="https://linkedin.com/in/…"/>
+          </div>
+          <div class="form-group">
+            <label>Portfolio / GitHub URL</label>
+            <input type="url" id="epPortfolio" placeholder="https://github.com/…"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Resume URL</label>
+          <input type="url" id="epResume" placeholder="https://drive.google.com/…"/>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+        <div id="profileMsg" class="form-msg hidden"></div>
+      </form>
+    </section>
+
+    <!-- ── EMPLOYER PROFILE PAGE ──────────────── -->
+    <section class="view" id="view-employer-profile">
+      <div class="page-header">
+        <h1 class="page-title">Company Profile</h1>
+        <button class="btn btn-ghost" onclick="goDashboard()">← Back</button>
+      </div>
+      <form class="form-card" id="employerProfileForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" id="erCompany"/>
+          </div>
+          <div class="form-group">
+            <label>Industry</label>
+            <input type="text" id="erIndustry" placeholder="e.g. Technology, Finance…"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Company Size</label>
+            <select id="erSize">
+              <option value="1-10">1–10</option>
+              <option value="11-50">11–50</option>
+              <option value="51-200">51–200</option>
+              <option value="201-500">201–500</option>
+              <option value="500+">500+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location</label>
+            <input type="text" id="erLocation"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="erDesc" rows="4" placeholder="Tell candidates about your company…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Website</label>
+            <input type="url" id="erWebsite"/>
+          </div>
+          <div class="form-group">
+            <label>Logo URL</label>
+            <input type="url" id="erLogo"/>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+        <div id="employerProfileMsg" class="form-msg hidden"></div>
+      </form>
+    </section>
+
+    <!-- ── VERIFICATION SUBMIT ────────────────── -->
+    <section class="view" id="view-verification-submit">
+      <div class="page-header">
+        <h1 class="page-title">Verification Centre</h1>
+        <button class="btn btn-ghost" onclick="goDashboard()">← Back</button>
+      </div>
+      <div class="form-card">
+        <div class="verif-explainer">
+          <div class="verif-icon">🔐</div>
+          <div>
+            <h3>Why verify?</h3>
+            <p>Verification builds mutual trust. Verified employers attract better applicants; verified candidates get more interview invites.</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Document Type</label>
+          <select id="verifDocType">
+            <option value="national_id">National ID</option>
+            <option value="passport">Passport</option>
+            <option value="business_reg">Business Registration</option>
+            <option value="tax_cert">Tax Certificate</option>
+            <option value="degree">Academic Degree</option>
+            <option value="work_permit">Work Permit</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Document URL (cloud-hosted link)</label>
+          <input type="url" id="verifDocUrl" placeholder="https://drive.google.com/…"/>
+          <small class="hint">Upload your document to Google Drive or Dropbox, make it accessible, and paste the link here.</small>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="submitVerification()">Submit for Review</button>
+        </div>
+        <div id="verifMsg" class="form-msg hidden"></div>
+        <div id="myVerifList" class="verif-history"></div>
+      </div>
+    </section>
+
+    <!-- ── NOTIFICATIONS ──────────────────────── -->
+    <section class="view" id="view-notifications">
+      <div class="page-header">
+        <h1 class="page-title">Notifications</h1>
+        <button class="btn btn-ghost" onclick="markAllRead()">Mark all read</button>
+      </div>
+      <div id="notificationsList" class="notifs-list">
+        <div class="loading-state">Loading…</div>
+      </div>
+    </section>
+
+    <!-- ── ADMIN DASHBOARD ────────────────────── -->
+    <section class="view" id="view-admin-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Admin Control Panel</h1>
+        <span class="badge badge-admin">Administrator</span>
+      </div>
+
+      <!-- Stats cards -->
+      <div class="admin-stats-grid" id="adminStatsGrid">
+        <div class="loading-state">Loading stats…</div>
+      </div>
+
+      <!-- Pending verifications -->
+      <div class="admin-section">
+        <h2 class="section-subtitle">Pending Verifications <span class="loading-inline hidden" id="verifLoader">…</span></h2>
+        <div id="adminVerifList" class="verif-queue">
+          <div class="loading-state">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /#app -->
+
+
+  <!-- ═══════════════════════════════════════════
+       MODALS
+  ════════════════════════════════════════════ -->
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay hidden" id="modal-login" onclick="closeModalOutside(event,'login')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('login')">✕</button>
+      <h2 class="modal-title">Welcome Back</h2>
+      <p class="modal-sub">Sign in to your JobBridge account</p>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••"/>
+      </div>
+      <button class="btn btn-primary full-width" onclick="login()">Sign In</button>
+      <p class="modal-switch">No account? <a href="#" onclick="switchModal('login','register')">Sign Up</a></p>
+      <div id="loginMsg" class="form-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- REGISTER MODAL -->
+  <div class="modal-overlay hidden" id="modal-register" onclick="closeModalOutside(event,'register')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('register')">✕</button>
+      <h2 class="modal-title">Create Account</h2>
+      <p class="modal-sub">Join the verified talent network</p>
+      <div class="role-toggle">
+        <button class="role-btn active" id="roleEmployee" onclick="setRole('employee')">👤 Job Seeker</button>
+        <button class="role-btn"        id="roleEmployer" onclick="setRole('employer')">🏢 Employer</button>
+      </div>
+      <div class="form-group" id="regNameWrap">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="Your full name"/>
+      </div>
+      <div class="form-group" id="regCompanyWrap" style="display:none">
+        <label>Company Name</label>
+        <input type="text" id="regCompany" placeholder="Your company name"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="regEmail" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPassword" placeholder="Min. 8 characters"/>
+      </div>
+      <button class="btn btn-primary full-width" onclick="register()">Create Account</button>
+      <p class="modal-switch">Already have an account? <a href="#" onclick="switchModal('register','login')">Sign In</a></p>
+      <div id="registerMsg" class="form-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- APPLY MODAL -->
+  <div class="modal-overlay hidden" id="modal-apply" onclick="closeModalOutside(event,'apply')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('apply')">✕</button>
+      <h2 class="modal-title">Apply for Position</h2>
+      <p class="modal-sub" id="applyJobTitle">—</p>
+      <div class="form-group">
+        <label>Cover Letter <small>(optional)</small></label>
+        <textarea id="applyCoverLetter" rows="6" placeholder="Why are you a great fit for this role?"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Resume URL <small>(pre-filled from your profile)</small></label>
+        <input type="url" id="applyResume" placeholder="https://…"/>
+      </div>
+      <button class="btn btn-primary full-width" onclick="submitApplication()">Submit Application</button>
+      <div id="applyMsg" class="form-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
